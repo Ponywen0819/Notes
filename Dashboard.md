@@ -29,8 +29,74 @@ cssclasses: dashboard
 > [!example]+ 🗂 任務看板
 > ![[Tasks.base#Kanban]]
 >
-> > [!calendar]- 📅 日曆
+> > [!side]- 📅🌳 側欄
+> > ```dataviewjs
+> > setTimeout(() => {
+> >   const side = document.querySelector('.callout[data-callout="side"]');
+> >   if (!side) return;
+> >   const content = side.querySelector('.callout-content');
+> >   if (!content) return;
+> >   if (!content.querySelector('.side-tabs')) {
+> >     const tabs = document.createElement('div');
+> >     tabs.className = 'side-tabs';
+> >     const mk = (label, tab) => {
+> >       const b = document.createElement('button');
+> >       b.textContent = label;
+> >       b.className = 'side-tab-btn';
+> >       b.setAttribute('data-for', tab);
+> >       b.addEventListener('click', () => { side.dataset.tab = tab; try { localStorage.setItem('dashboard-side-tab', tab); } catch (e) {} });
+> >       return b;
+> >     };
+> >     tabs.appendChild(mk('📅 日曆', 'cal'));
+> >     tabs.appendChild(mk('🌳 任務樹', 'tree'));
+> >     content.insertBefore(tabs, content.firstChild);
+> >   }
+> >   let saved = 'tree';
+> >   try { saved = localStorage.getItem('dashboard-side-tab') || 'tree'; } catch (e) {}
+> >   side.dataset.tab = saved;
+> > }, 0);
+> > ```
 > > ![[Tasks.base#Calendar]]
+> > ```dataviewjs
+> > const files = dv.app.vault.getMarkdownFiles().filter(f => f.path.startsWith("Tasks/"));
+> > const fmOf = f => (dv.app.metadataCache.getFileCache(f)?.frontmatter) || {};
+> > const resolveParent = (v, from) => {
+> >   if (!v) return null;
+> >   if (typeof v === "object" && v.path) return v.path;
+> >   const s = String(v).trim().replace(/^\[\[|\]\]$/g, "");
+> >   const dest = dv.app.metadataCache.getFirstLinkpathDest(s, from.path);
+> >   return dest ? dest.path : null;
+> > };
+> > const pathSet = new Set(files.map(f => f.path));
+> > const children = new Map();
+> > const roots = [];
+> > for (const f of files) {
+> >   const pp = resolveParent(fmOf(f).parent, f);
+> >   if (pp && pathSet.has(pp)) {
+> >     if (!children.has(pp)) children.set(pp, []);
+> >     children.get(pp).push(f);
+> >   } else { roots.push(f); }
+> > }
+> > const ico = f => { const s = String(fmOf(f).status || "todo").toLowerCase(); return s === "done" ? "✓" : (s.includes("progress") ? "◐" : "○"); };
+> > const lines = [];
+> > const render = (f, d) => {
+> >   const fm = fmOf(f);
+> >   const ind = "  ".repeat(d);
+> >   if (children.has(f.path)) {
+> >     lines.push(ind + "- 📁 **[[" + f.basename + "]]**（" + (fm.status || "") + "）");
+> >   } else {
+> >     lines.push(ind + "- " + ico(f) + " [[" + f.basename + "]]");
+> >   }
+> >   (children.get(f.path) || []).slice().sort((a, b) => a.basename.localeCompare(b.basename)).forEach(k => render(k, d + 1));
+> > };
+> > const byProject = new Map();
+> > for (const r of roots) { const p = fmOf(r).project || "（未指定專案）"; if (!byProject.has(p)) byProject.set(p, []); byProject.get(p).push(r); }
+> > for (const [proj, rs] of [...byProject.entries()].sort((a, b) => a[0].localeCompare(b[0]))) {
+> >   lines.push("- 🗂 **" + proj + "**");
+> >   rs.slice().sort((a, b) => a.basename.localeCompare(b.basename)).forEach(r => render(r, 1));
+> > }
+> > dv.paragraph(lines.join("\n"));
+> > ```
 
 > [!info] 📊 專案進度
 > ```dataviewjs
@@ -62,6 +128,7 @@ cssclasses: dashboard
 > // ── Phase 1: 專案進度表 ──
 > const stats = new Map();
 > for (const f of files) {
+>   if (parentPaths.has(f.path)) continue;  // 容器（有子卡）不計為工作
 >   const fm = dv.app.metadataCache.getFileCache(f)?.frontmatter || {};
 >   const proj = fm.project || "（未指定專案）";
 >   const group = fm.group || "";

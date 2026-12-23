@@ -41,6 +41,7 @@ views:
     filters:
       and:
         - status != "done"
+        - container != true
     order:
       - file.name
       - status
