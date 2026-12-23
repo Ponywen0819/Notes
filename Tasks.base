@@ -1,0 +1,55 @@
+filters:
+  and:
+    - file.inFolder("Tasks")
+formulas:
+  pbadge: 'if(project == "任務系統", html("<span style=''color:#4a9eff''><svg width=''13'' height=''13'' viewBox=''0 0 24 24'' fill=''none'' stroke=''currentColor'' stroke-width=''2.2'' stroke-linecap=''round'' stroke-linejoin=''round'' style=''vertical-align:-2px''><path d=''M13 5h8''/><path d=''M13 12h8''/><path d=''M13 19h8''/><path d=''m3 17 2 2 4-4''/><path d=''m3 7 2 2 4-4''/></svg> 任務系統</span>"), if(project == "學習", html("<span style=''color:#50fa7b''><svg width=''13'' height=''13'' viewBox=''0 0 24 24'' fill=''none'' stroke=''currentColor'' stroke-width=''2.2'' stroke-linecap=''round'' stroke-linejoin=''round'' style=''vertical-align:-2px''><path d=''M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z''/><path d=''M22 10v6''/><path d=''M6 12.5V16a6 3 0 0 0 12 0v-3.5''/></svg> 學習</span>"), if(project == "Industrial-Claw", html("<span style=''color:#ffb86c''><svg width=''13'' height=''13'' viewBox=''0 0 24 24'' fill=''none'' stroke=''currentColor'' stroke-width=''2.2'' stroke-linecap=''round'' stroke-linejoin=''round'' style=''vertical-align:-2px''><path d=''M12 16h.01''/><path d=''M16 16h.01''/><path d=''M3 19a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8.5a.5.5 0 0 0-.769-.422l-4.462 2.844A.5.5 0 0 1 15 10.5v-2a.5.5 0 0 0-.769-.422L9.77 10.922A.5.5 0 0 1 9 10.5V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2z''/><path d=''M8 16h.01''/></svg> Industrial-Claw</span>"), if(project == "EdgeAI LLM SDK", html("<span style=''color:#bd93f9''><svg width=''13'' height=''13'' viewBox=''0 0 24 24'' fill=''none'' stroke=''currentColor'' stroke-width=''2.2'' stroke-linecap=''round'' stroke-linejoin=''round'' style=''vertical-align:-2px''><path d=''M12 20v2''/><path d=''M12 2v2''/><path d=''M17 20v2''/><path d=''M17 2v2''/><path d=''M2 12h2''/><path d=''M2 17h2''/><path d=''M2 7h2''/><path d=''M20 12h2''/><path d=''M20 17h2''/><path d=''M20 7h2''/><path d=''M7 20v2''/><path d=''M7 2v2''/><rect x=''4'' y=''4'' width=''16'' height=''16'' rx=''2''/><rect x=''8'' y=''8'' width=''8'' height=''8'' rx=''1''/></svg> EdgeAI LLM SDK</span>"), project))))'
+properties:
+  formula.pbadge:
+    displayName: 專案
+  note.status:
+    displayName: 狀態
+  note.due:
+    displayName: 到期日
+  note.project:
+    displayName: 專案
+views:
+  - type: kanban
+    name: Kanban
+    groupBy:
+      property: status
+      direction: DESC
+    groupOrder:
+      - todo
+      - in progress
+      - done
+    order:
+      - file.name
+      - formula.pbadge
+      - due
+  - type: table
+    name: Due List
+    filters:
+      and:
+        - status != "done"
+    order:
+      - file.name
+      - status
+      - due
+      - formula.pbadge
+    sort:
+      - property: due
+        direction: ASC
+  - type: table
+    name: Overdue
+    filters:
+      and:
+        - status != "done"
+        - due < today()
+    order:
+      - file.name
+      - status
+      - due
+      - formula.pbadge
+    sort:
+      - property: due
+        direction: ASC
