@@ -75,3 +75,15 @@
 - **影響範圍**:建議優先級 High(阻斷本次開發流程)。Agent 雖已建立,但無法完成第一個 Skill 的發布,導致後續 SSH 自動盤點、模型部署、編譯及 GuideLLM 自動化實驗均無法進行。此問題發生在 Agent 發布階段,尚未進入 Task Run,與遠端 SSH 登入或模型推論無關。
 
 - **狀態**:2026-12-22 記錄;報告可直接提供給 AE 團隊,尚未正式提交。出處:本次兩次發布核准紀錄、正式版本查驗結果、AE wiki · build-flow。
+
+## #4 刪除 Agent 的 Materials 時顯示「被 agent 佔用」,但實際上沒有 agent 在跑
+
+- **現象**:嘗試刪除某 agent 的 materials 時,系統阻擋並表示檔案被 agent 佔用;但系統中只有該 agent 本身,而且當下沒有任何 agent 程序或 session 在執行。
+
+- **術語**:這類「沒有程序在跑卻擋刪除」的情況通常是 **file lock / handle leak(過期鎖,stale lock)**:開啟檔案的进程已結束,但檔案 handle 或 lock 記錄沒被釋放/清理,系統仍判定 in use。常見根因:agent runtime 結束時沒關閉 materials 的檔案 handle、session 銷毀不完整、或程序異常結束後殘留 lock 檔。
+
+- **預期**:agent 沒有在執行時,其 materials 應可正常刪除。
+
+- **實際**:回報被 agent 佔用而無法刪除,但沒有任何東西在跑,佔用宣稱與實際狀態不符。
+
+- **狀態**:2026-12-23 記錄;待補:是哪個 agent、錯誤訊息原文、重現步驟(刪除前做過什麼操作),以及是否為重啟/清理 lock 後即可刪除。
