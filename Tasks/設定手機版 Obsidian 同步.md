@@ -1,5 +1,5 @@
 ---
-status: todo
+status: done
 project: 任務系統
 created: 2026-12-22
 ---

@@ -26,6 +26,10 @@ views:
       - file.name
       - formula.pbadge
       - due
+  - type: calendar-cards
+    name: Calendar
+    dateProperty: due
+    range: month
   - type: table
     name: Due List
     filters:
