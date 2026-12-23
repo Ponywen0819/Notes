@@ -35,6 +35,31 @@ cssclasses: dashboard
 > [!info] 📊 專案進度
 > ```dataviewjs
 > const files = dv.app.vault.getMarkdownFiles().filter(f => f.path.startsWith("Tasks/"));
+>
+> // ── Phase 0: 自動判定容器/叶子——被當 parent 指向的是容器，寫进 container 欄位 ──
+> // kanban view 用 container != true 过滤掉容器，只摆叶子（可执行任务）
+> const parentPaths = new Set();
+> const resolveParent = (v, from) => {
+>   if (!v) return null;
+>   if (typeof v === "object" && v.path) return v.path;
+>   const s = String(v).trim().replace(/^\[\[|\]\]$/g, "");
+>   const dest = dv.app.metadataCache.getFirstLinkpathDest(s, from.path);
+>   return dest ? dest.path : null;
+> };
+> for (const f of files) {
+>   const fm = dv.app.metadataCache.getFileCache(f)?.frontmatter || {};
+>   const pp = resolveParent(fm.parent, f);
+>   if (pp) parentPaths.add(pp);
+> }
+> for (const f of files) {
+>   const fm = dv.app.metadataCache.getFileCache(f)?.frontmatter || {};
+>   const want = parentPaths.has(f.path);
+>   if (fm.container !== want) {
+>     try { await dv.app.fileManager.processFrontMatter(f, (front) => { front.container = want; }); } catch (e) {}
+>   }
+> }
+>
+> // ── Phase 1: 專案進度表 ──
 > const stats = new Map();
 > for (const f of files) {
 >   const fm = dv.app.metadataCache.getFileCache(f)?.frontmatter || {};

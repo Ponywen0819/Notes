@@ -15,6 +15,9 @@ properties:
 views:
   - type: kanban
     name: Kanban
+    filters:
+      and:
+        - container != true
     groupBy:
       property: status
       direction: DESC
