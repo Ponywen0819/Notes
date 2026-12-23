@@ -29,7 +29,7 @@ cssclasses: dashboard
 > [!example]+ 🗂 任務看板
 > ![[Tasks.base#Kanban]]
 >
-> > [!side]- 📅🌳 側欄
+> > [!side]+ 📅🌳 側欄
 > > ```dataviewjs
 > > setTimeout(() => {
 > >   const side = document.querySelector('.callout[data-callout="side"]');
