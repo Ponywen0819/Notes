@@ -1,10 +1,9 @@
 ---
 status: todo
 project:
+group:
 due:
 created: "{{date}}"
 ---
-
-## 子任務
 
 ## 備註
